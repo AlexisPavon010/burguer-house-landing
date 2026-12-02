@@ -138,8 +138,6 @@ export function OrderDialog({ open, onOpenChange }: OrderDialogProps) {
         ...(location ? { lat: location.lat, lng: location.lng } : {}),
       },
       items: orderItems,
-      paymentMethod: "cash" as const,
-      subtotal: total,
       total: total,
     }
 

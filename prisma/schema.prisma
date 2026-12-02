@@ -1,0 +1,122 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id                 String            @id
+  email              String            @unique
+  name               String
+  company            String
+  delta              Int               @default(0)
+  passwordHash       String?
+  code               String?           @unique
+  businessName       String?
+  tradeName          String?
+  taxId              String?
+  clientType         String?
+  clientStatus       String?
+  address            Json?
+  billingAddress     Json?
+  contacts           Json?
+  priceListId        String?
+  discountPercentage Int?
+  creditLimit        Int?
+  paymentTerms       Int?
+  notes              String?
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+  orders             Order[]
+  movements          AccountMovement[]
+}
+
+model Order {
+  id              Int                  @id @default(autoincrement())
+  orderNumber     String               @unique
+  userId          String?
+  user            User?                @relation(fields: [userId], references: [id])
+  customerName    String?
+  customerEmail   String?
+  customerPhone   String?
+  status          String
+  total           Int
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @default(now()) @updatedAt
+  scheduledDate   DateTime?
+  deliveryAddress String?
+  lat             Float?
+  lng             Float?
+  items           OrderItem[]
+  movements       AccountMovement[]
+  statusHistory   OrderStatusHistory[]
+
+  @@index([userId, createdAt])
+}
+
+model OrderStatusHistory {
+  id               Int           @id @default(autoincrement())
+  orderId          Int
+  order            Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  fromStatus       String
+  toStatus         String
+  changedByAdminId String?
+  changedByAdmin   AdminAccount? @relation(fields: [changedByAdminId], references: [id], onDelete: SetNull)
+  note             String?
+  createdAt        DateTime      @default(now())
+
+  @@index([orderId, createdAt])
+}
+
+model OrderItem {
+  id          Int    @id @default(autoincrement())
+  orderId     Int
+  order       Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId   String
+  productCode String
+  productName String
+  unit        String
+  unitPrice   Int
+  quantity    Int
+  lineTotal   Int
+
+  @@index([orderId])
+}
+
+model AccountMovement {
+  id          Int      @id @default(autoincrement())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  type        String
+  amount      Int
+  description String
+  orderId     Int?
+  order       Order?   @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model AdminAccount {
+  id            String               @id
+  email         String               @unique
+  name          String
+  role          String
+  passwordHash  String
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+  statusChanges OrderStatusHistory[]
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  name        String
+  description String
+  price       Int
+  image       String
+  category    String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}

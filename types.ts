@@ -28,14 +28,16 @@ export interface OrderCustomer {
 }
 
 export interface Order {
-  _id?: string
+  id?: number
   orderNumber: string
-  customer: OrderCustomer
+  customerName?: string | null
+  customerPhone?: string | null
+  deliveryAddress?: string | null
+  lat?: number | null
+  lng?: number | null
   items: OrderItem[]
-  subtotal: number
   total: number
   status: "pending" | "confirmed" | "preparing" | "delivered" | "cancelled"
-  paymentMethod: "card" | "cash"
   createdAt: Date
   updatedAt: Date
 }

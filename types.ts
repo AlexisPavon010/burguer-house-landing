@@ -23,12 +23,8 @@ export interface OrderCustomer {
   name: string
   phone: string
   address: string
-}
-
-export interface OrderPayment {
-  cardNumber: string
-  cardExpiry: string
-  cardCVC: string
+  lat?: number
+  lng?: number
 }
 
 export interface Order {

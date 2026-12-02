@@ -6,6 +6,8 @@ const OrderSchema = new mongoose.Schema({
     name: { type: String, required: true },
     phone: { type: String, required: true },
     address: { type: String, required: true },
+    lat: { type: Number },
+    lng: { type: Number },
   },
   items: [
     {
@@ -22,7 +24,7 @@ const OrderSchema = new mongoose.Schema({
     enum: ["pending", "confirmed", "preparing", "delivered", "cancelled"],
     default: "pending",
   },
-  paymentMethod: { type: String, enum: ["card", "cash"], required: true },
+  paymentMethod: { type: String, enum: ["card", "cash"], required: true, default: "cash" },
 }, { timestamps: true });
 
 

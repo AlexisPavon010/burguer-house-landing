@@ -1,7 +1,7 @@
 "use client"
 
 import type React from "react"
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import dynamic from "next/dynamic"
 import { MapPin, Phone, User, CheckCircle, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -31,6 +31,42 @@ interface DeliveryLocation {
   lng: number
 }
 
+const CUSTOMER_STORAGE_KEY = "burger-house-customer"
+
+interface SavedCustomer {
+  name: string
+  phone: string
+  address: string
+  location: DeliveryLocation | null
+}
+
+function readSavedCustomer(): SavedCustomer | null {
+  try {
+    const raw = localStorage.getItem(CUSTOMER_STORAGE_KEY)
+    if (!raw) return null
+
+    const parsed = JSON.parse(raw) as Partial<SavedCustomer>
+    const location = parsed.location
+    const hasLocation =
+      location != null &&
+      typeof location.lat === "number" &&
+      typeof location.lng === "number"
+
+    return {
+      name: typeof parsed.name === "string" ? parsed.name : "",
+      phone: typeof parsed.phone === "string" ? parsed.phone : "",
+      address: typeof parsed.address === "string" ? parsed.address : "",
+      location: hasLocation ? { lat: location.lat, lng: location.lng } : null,
+    }
+  } catch {
+    return null
+  }
+}
+
+function saveCustomer(customer: SavedCustomer) {
+  localStorage.setItem(CUSTOMER_STORAGE_KEY, JSON.stringify(customer))
+}
+
 export function OrderDialog({ open, onOpenChange }: OrderDialogProps) {
   const { items, getTotal, clearCart } = useCartStore()
   const [isConfirmed, setIsConfirmed] = useState(false)
@@ -44,6 +80,28 @@ export function OrderDialog({ open, onOpenChange }: OrderDialogProps) {
     address: "",
   })
   const skipNextGeocode = useRef(false)
+  const formDataRef = useRef(formData)
+  const locationRef = useRef(location)
+  formDataRef.current = formData
+  locationRef.current = location
+
+  useEffect(() => {
+    if (!open || isConfirmed) return
+
+    const current = formDataRef.current
+    if (current.name || current.phone || current.address || locationRef.current) return
+
+    const saved = readSavedCustomer()
+    if (!saved || (!saved.name && !saved.phone && !saved.address && !saved.location)) return
+
+    skipNextGeocode.current = true
+    setFormData({
+      name: saved.name,
+      phone: saved.phone,
+      address: saved.address,
+    })
+    setLocation(saved.location)
+  }, [open, isConfirmed])
 
   const total = getTotal()
 
@@ -145,6 +203,12 @@ export function OrderDialog({ open, onOpenChange }: OrderDialogProps) {
       const result = await createOrder(orderData)
 
       if (result.success) {
+        saveCustomer({
+          name: formData.name,
+          phone: formData.phone,
+          address: formData.address,
+          location,
+        })
         setOrderNumber(result.order.orderNumber)
         toast.success("Pedido creado con éxito")
         setIsConfirmed(true)

@@ -18,7 +18,15 @@ export default function Home() {
       <BurgerSwiper />
       <MenuSection />
       <Footer />
-      <Toaster />
+      <Toaster
+        richColors
+        theme="dark"
+        toastOptions={{
+          classNames: {
+            success: "!bg-green-600 !text-white !border-green-500",
+          },
+        }}
+      />
       <CartSheet onCheckout={() => setIsOrderDialogOpen(true)} />
 
       <OrderDialog open={isOrderDialogOpen} onOpenChange={setIsOrderDialogOpen} />
